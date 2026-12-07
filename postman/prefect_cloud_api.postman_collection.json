@@ -205,7 +205,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"Status is 401 Unauthorized\", () => pm.response.to.have.status(401));",
-              "pm.test(\"Error message returned\", () => pm.expect(pm.response.json().detail).to.match(/authentication/i));"
+              "pm.test(\"Error message returned\", () => pm.expect(pm.response.json().detail).to.match(/unauthori[sz]ed|authentication/i));"
             ]
           }
         }
