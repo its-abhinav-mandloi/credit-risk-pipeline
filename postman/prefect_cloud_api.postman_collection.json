@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Credit Risk Pipeline - Prefect Cloud API",
-    "description": "AIMLCZG549 Assignment I, Sub-Objective 2. Set PREFECT_API_URL and PREFECT_API_KEY in the environment (key as a secret). Never commit a real key.",
+    "description": "AIMLCZG549 Assignment I, Sub-Objective 2. Works without an environment: open the collection, Variables tab, paste your Prefect API key into the Current value of PREFECT_API_KEY, save. Use Postman's Desktop Agent. Never commit a real key.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -16,9 +16,9 @@
               "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
               "const data = pm.response.json();",
               "pm.test(\"Returns a non-empty list\", () => pm.expect(data).to.be.an(\"array\").that.is.not.empty);",
-              "const flow = data.find(f => f.name === pm.environment.get(\"FLOW_NAME\")) || data[0];",
-              "pm.test(\"Flow name matches\", () => pm.expect(flow.name).to.eql(pm.environment.get(\"FLOW_NAME\")));",
-              "pm.environment.set(\"FLOW_ID\", flow.id);",
+              "const flow = data.find(f => f.name === pm.variables.get(\"FLOW_NAME\")) || data[0];",
+              "pm.test(\"Flow name matches\", () => pm.expect(flow.name).to.eql(pm.variables.get(\"FLOW_NAME\")));",
+              "pm.collectionVariables.set(\"FLOW_ID\", flow.id);",
               "console.log(\"Flow name:\", flow.name, \"| id:\", flow.id, \"| created:\", flow.created);"
             ]
           }
@@ -27,10 +27,6 @@
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{PREFECT_API_KEY}}"
-          },
           {
             "key": "Content-Type",
             "value": "application/json"
@@ -81,10 +77,6 @@
         "method": "POST",
         "header": [
           {
-            "key": "Authorization",
-            "value": "Bearer {{PREFECT_API_KEY}}"
-          },
-          {
             "key": "Content-Type",
             "value": "application/json"
           }
@@ -131,10 +123,6 @@
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{PREFECT_API_KEY}}"
-          },
           {
             "key": "Content-Type",
             "value": "application/json"
@@ -183,10 +171,6 @@
         "method": "POST",
         "header": [
           {
-            "key": "Authorization",
-            "value": "Bearer {{PREFECT_API_KEY}}"
-          },
-          {
             "key": "Content-Type",
             "value": "application/json"
           }
@@ -230,10 +214,6 @@
         "method": "POST",
         "header": [
           {
-            "key": "Authorization",
-            "value": "Bearer pnu_this_is_an_invalid_key"
-          },
-          {
             "key": "Content-Type",
             "value": "application/json"
           }
@@ -256,8 +236,45 @@
             "flows",
             "filter"
           ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "pnu_this_is_an_invalid_key",
+              "type": "string"
+            }
+          ]
         }
       }
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{PREFECT_API_KEY}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "PREFECT_API_URL",
+      "value": "https://api.prefect.cloud/api/accounts/2e024c62-71ae-4ce5-9d4f-22169c346539/workspaces/e5d0adf9-efcd-4442-aa9e-c108a306b7d8",
+      "type": "string"
+    },
+    {
+      "key": "PREFECT_API_KEY",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "FLOW_NAME",
+      "value": "credit-risk-data-pipeline",
+      "type": "string"
     }
   ]
 }
