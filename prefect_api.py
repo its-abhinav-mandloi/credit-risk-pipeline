@@ -83,9 +83,9 @@ class PrefectApiAdapter:
         self.api_key = api_key if api_key is not None else (os.getenv("PREFECT_API_KEY") or None)
         self.flow_name = flow_name or os.getenv("PREFECT_FLOW_NAME", "credit-risk-data-pipeline")
         self.deployment_name = deployment_name or os.getenv(
-            "PREFECT_DEPLOYMENT_NAME", "credit-risk-every-2-min"
+            "PREFECT_DEPLOYMENT_NAME", "credit-risk-2min-deployment"
         )
-        self.work_pool = work_pool or os.getenv("PREFECT_WORK_POOL", "credit-risk-process-pool")
+        self.work_pool = work_pool or os.getenv("PREFECT_WORK_POOL", "managed-pool")
         self.timeout_seconds = timeout_seconds
         self._client_factory = client_factory or self._default_client
 

@@ -2,7 +2,7 @@
 Credit Risk data pipeline - Prefect flow.
 
 Run locally:   python pipeline.py
-Deployment:    entrypoint  pipeline.py:credit_risk_pipeline   (schedule: every 120s in prefect.yaml)
+Deployment:    entrypoint  pipeline.py:credit_risk_pipeline   (schedule: cron */2 * * * * in prefect.yaml)
 """
 
 from __future__ import annotations

@@ -22,7 +22,7 @@ This checklist maps the AIMLCZG549 Assignment I requirements to the files, repro
 
 ## Submission Deliverables (Group Manual Actions)
 
-- [ ] **Prefect Cloud Evidence:** Deploy `prefect.yaml` to Prefect Cloud (`docs/DEPLOYMENT.md`), verify two consecutive 120s scheduled runs + task logs/artifacts, and capture Cloud screenshots.
+- [ ] **Prefect Cloud Evidence:** Deploy `prefect.yaml` to Prefect Cloud (`docs/DEPLOYMENT.md`), verify consecutive 2-minute scheduled runs + task logs/artifacts, and capture Cloud screenshots.
 - [ ] **Cloud API Evidence:** Capture `GET /api/v1/application-details` returning `200 OK` with `"is_cloud": true`.
 - [ ] **Group Report (`<groupid>.docx` / `<groupid>.pdf`):** Fill in actual group member names, IDs, contributions, Cloud screenshots, and video link using `docs/REPORT_TEMPLATE.md`.
 - [ ] **Demo Video:** Record end-to-end walkthrough and upload to the shared Google Drive.

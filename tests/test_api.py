@@ -32,7 +32,7 @@ FAKE_DETAILS = {
     "deployment": {
         "source": "PrefectClient.read_deployment_by_name -> GET /deployments/name/{flow}/{dep}",
         "id": str(DEPLOYMENT_ID),
-        "name": "credit-risk-every-2-min",
+        "name": "credit-risk-2min-deployment",
         "concurrency_limit": 1,
         "schedules": [{"interval_seconds": 120.0, "active": True}],
     },
@@ -42,7 +42,7 @@ FAKE_DETAILS = {
     },
     "work_pool": {
         "source": "PrefectClient.read_work_pool -> GET /work_pools/{name}",
-        "name": "credit-risk-process-pool",
+        "name": "managed-pool",
         "workers": [{"name": "worker-1", "status": "ONLINE"}],
     },
 }
@@ -129,7 +129,7 @@ class ApiEndpointTests(unittest.TestCase):
         self.assertEqual(body["flow"]["name"], "credit-risk-data-pipeline")
         self.assertEqual(body["deployment"]["schedules"][0]["interval_seconds"], 120.0)
         self.assertEqual(body["latest_flow_run"]["state_name"], "Completed")
-        self.assertEqual(body["work_pool"]["name"], "credit-risk-process-pool")
+        self.assertEqual(body["work_pool"]["name"], "managed-pool")
 
     def test_application_details_503_when_unreachable(self):
         err = PrefectUnavailableError("refused", reason="unreachable", api_url="http://127.0.0.1:4200/api")
@@ -159,18 +159,18 @@ class _FakePrefectClient:
         return None if self.healthy else ConnectionError("down")
 
     async def read_deployment_by_name(self, name):
-        assert name == "credit-risk-data-pipeline/credit-risk-every-2-min"
+        assert name == "credit-risk-data-pipeline/credit-risk-2min-deployment"
         sched = SimpleNamespace(interval=timedelta(seconds=120), anchor_date=None, timezone="UTC")
         return SimpleNamespace(
             id=DEPLOYMENT_ID,
             flow_id=FLOW_ID,
-            name="credit-risk-every-2-min",
+            name="credit-risk-2min-deployment",
             entrypoint="pipeline.py:credit_risk_pipeline",
             paused=False,
             status="READY",
             concurrency_limit=1,
             global_concurrency_limit=None,
-            work_pool_name="credit-risk-process-pool",
+            work_pool_name="managed-pool",
             work_queue_name="default",
             schedules=[SimpleNamespace(id="s-1", active=True, schedule=sched)],
             updated=None,

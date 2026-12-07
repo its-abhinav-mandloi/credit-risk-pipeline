@@ -1,13 +1,33 @@
 # API Testing & Documentation
 
-This document records reproducible HTTP API tests for **Sub-Objective 2 (API Access)** using `curl` and FastAPI's OpenAPI Swagger UI (`http://127.0.0.1:8000/docs`).
+This document records the API tests for **Sub-Objective 2 (API Access)**.
+
+**Primary evidence comes from Prefect Cloud.** Member 4 called the Prefect Cloud REST API (the platform's built-in API) from Postman against the live workspace, deployment `credit-risk-2min-deployment` (cron `*/2 * * * *`, work pool `managed-pool`). The full write-up with screenshots is in [`member4_api_report.pdf`](member4_api_report.pdf) and [`member4_api_section.md`](member4_api_section.md).
+
+## A. Prefect Cloud REST API (Postman), 7 December 2026
+
+Base URL: `https://api.prefect.cloud/api/accounts/{ACCOUNT_ID}/workspaces/{WORKSPACE_ID}`. Auth: `Authorization: Bearer <PREFECT_API_KEY>` (never committed).
+
+| # | Request | Status | Key details returned | Screenshot |
+|---|---|---|---|---|
+| 1 | `POST /flows/filter` | 200 OK | flow `credit-risk-data-pipeline` | [postman_01](screenshots/postman_01_flows_filter_200.png) |
+| 2 | `POST /deployments/filter` | 200 OK | `credit-risk-2min-deployment`, cron `*/2 * * * *`, `READY`, pool `managed-pool` | [02a](screenshots/postman_02a_deployments_filter_200_schedule.png), [02b](screenshots/postman_02b_deployments_filter_200_workpool.png) |
+| 3 | `POST /flow_runs/filter` (finished runs, newest first) | 200 OK | latest run `Completed`, auto-scheduled | [03a](screenshots/postman_03a_flow_runs_filter_200.png), [03b](screenshots/postman_03b_flow_runs_filter_200_state.png) |
+| 4 | `POST /work_pools/filter` | 200 OK | `managed-pool`, `prefect:managed`, `READY` | [04a](screenshots/postman_04a_work_pools_filter_200.png), [04b](screenshots/postman_04b_work_pools_filter_200_status.png) |
+| 5 | `POST /flows/filter` with a wrong key | 401 Unauthorized | `{"detail": "Unauthorized"}` | [postman_05](screenshots/postman_05_negative_test_401.png) |
+
+Reproduce with the Postman collection [`postman/prefect_cloud_api.postman_collection.json`](../postman/prefect_cloud_api.postman_collection.json) or `python scripts/prefect_cloud_details.py`.
+
+---
+
+## B. Supplementary: local FastAPI wrapper (`api.py`)
+
+The repository also has a small FastAPI service that wraps the Prefect client. The outputs below were captured against a **local** Prefect server during development. They are supplementary to the Prefect Cloud evidence in section A.
 
 Start the FastAPI service:
 ```bash
 uvicorn api:app --host 127.0.0.1 --port 8000
 ```
-
-> **Evidence Note:** All JSON outputs and PNG screenshots below were captured from a **local** FastAPI instance and a **local** Prefect server (`http://127.0.0.1:4205/api`). They are local verification evidence, not Prefect Cloud captures.
 
 ---
 

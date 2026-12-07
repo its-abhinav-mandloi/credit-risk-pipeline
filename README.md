@@ -21,7 +21,7 @@ data/credit_risk_dataset.csv   raw dataset (32,581 rows x 12 columns)
 data_prep.py                   ingest(), preprocess(), normalize()   (Tasks 1.2, 1.3)
 eda.py                         eda()                                  (Task 1.4)
 pipeline.py                    Prefect flow + outputs/pipeline_summary.json (Task 1.5)
-prefect.yaml                   2-minute (120s) Prefect deployment + concurrency limit 1
+prefect.yaml                   Prefect Cloud deployment: cron */2 * * * * on managed-pool
 prefect_api.py                 Prefect built-in REST API adapter (PrefectClient) (Tasks 3.1, 3.2)
 api.py                         FastAPI service (/api/v1/* and /docs)  (Tasks 3.2, 3.3)
 scripts/preprocessing_evidence.py  HTML local preprocessing evidence builder
@@ -210,7 +210,7 @@ Never commit API keys or `.env` files; `outputs/` and `.env` are already in `.gi
 | `GET /api/v1/health` | Service liveness, version, local summary & Prefect config state | `200` |
 | `GET /api/v1/pipeline/latest` | Latest persisted run summary (`outputs/pipeline_summary.json`) | `200` / `404` |
 | `GET /api/v1/eda/summary` | Correlations, RandomForest feature importance, encoding, notes | `200` / `404` |
-| `GET /api/v1/application-details` | Live Prefect `flow`, `deployment` (120s schedule, concurrency limit 1), `latest_flow_run`, `work_pool` / `workers`, `next_scheduled_run` | `200` / `503` |
+| `GET /api/v1/application-details` | Live Prefect `flow`, `deployment` (cron `*/2 * * * *` schedule), `latest_flow_run`, `work_pool` / `workers`, `next_scheduled_run` | `200` / `503` |
 
 Run the API locally:
 
@@ -229,7 +229,7 @@ See [docs/API_TESTING.md](docs/API_TESTING.md) for `curl` requests, observed `20
 
 ## Deployment & evidence guides
 
-- Entrypoint & schedule: [`prefect.yaml`](prefect.yaml) defines deployment `credit-risk-data-pipeline/credit-risk-every-2-min` (`interval: 120` seconds, `concurrency_limit: 1`, `collision_strategy: ENQUEUE`, work pool `credit-risk-process-pool`).
+- Entrypoint & schedule: [`prefect.yaml`](prefect.yaml) defines deployment `credit-risk-data-pipeline/credit-risk-2min-deployment` (cron `*/2 * * * *`, Prefect Cloud managed work pool `managed-pool`, code pulled from GitHub with `git_clone`).
 - Local Prefect server & Prefect Cloud setup (including pausing the schedule after a demo): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - Rubric-to-evidence submission checklist: [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md).
 - Report template for final submission: [docs/REPORT_TEMPLATE.md](docs/REPORT_TEMPLATE.md).

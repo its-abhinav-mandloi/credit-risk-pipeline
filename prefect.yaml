@@ -1,26 +1,29 @@
+# Matches the live Prefect Cloud deployment (verified via the Prefect Cloud API on 2026-12-07).
 name: credit-risk-pipeline
 prefect-version: 3.9.6
 
+# Prefect Cloud managed workers clone the code from GitHub for every run.
+pull:
+  - prefect.deployments.steps.git_clone:
+      repository: https://github.com/2025AA05686/credit-risk-pipeline.git
+      branch: null
+
 deployments:
-  - name: credit-risk-every-2-min
-    version: "1.0.0"
-    tags:
-      - credit-risk
-      - dataops
-      - assignment-1
+  - name: credit-risk-2min-deployment
     description: >
       Automated Credit Risk DataOps pipeline (ingestion, pre-processing,
-      normalization, and EDA) scheduled every 120 seconds.
+      normalization, and EDA) scheduled every 2 minutes on Prefect Cloud.
     entrypoint: pipeline.py:credit_risk_pipeline
     parameters: {}
     work_pool:
-      name: credit-risk-process-pool
+      name: managed-pool            # Prefect Cloud managed pool (type prefect:managed)
       work_queue_name: default
-      job_variables: {}
-    concurrency_limit:
-      limit: 1
-      collision_strategy: ENQUEUE
+      job_variables:
+        pip_packages:
+          - pandas
+          - scikit-learn
+          - matplotlib
+          - seaborn
     schedules:
-      - interval: 120
-        timezone: UTC
+      - cron: "*/2 * * * *"
         active: true
