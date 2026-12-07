@@ -1,0 +1,263 @@
+{
+  "info": {
+    "name": "Credit Risk Pipeline - Prefect Cloud API",
+    "description": "AIMLCZG549 Assignment I, Sub-Objective 2. Set PREFECT_API_URL and PREFECT_API_KEY in the environment (key as a secret). Never commit a real key.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Flows - POST /flows/filter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test(\"Returns a non-empty list\", () => pm.expect(data).to.be.an(\"array\").that.is.not.empty);",
+              "const flow = data.find(f => f.name === pm.environment.get(\"FLOW_NAME\")) || data[0];",
+              "pm.test(\"Flow name matches\", () => pm.expect(flow.name).to.eql(pm.environment.get(\"FLOW_NAME\")));",
+              "pm.environment.set(\"FLOW_ID\", flow.id);",
+              "console.log(\"Flow name:\", flow.name, \"| id:\", flow.id, \"| created:\", flow.created);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{PREFECT_API_KEY}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"limit\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{PREFECT_API_URL}}/flows/filter",
+          "host": [
+            "{{PREFECT_API_URL}}"
+          ],
+          "path": [
+            "flows",
+            "filter"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Deployments - POST /deployments/filter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test(\"Returns a non-empty list\", () => pm.expect(data).to.be.an(\"array\").that.is.not.empty);",
+              "const dep = data[0];",
+              "const cron = (dep.schedules || []).map(s => s.schedule && s.schedule.cron).filter(Boolean)[0];",
+              "pm.test(\"Deployment is READY and not paused\", () => { pm.expect(dep.status).to.eql(\"READY\"); pm.expect(dep.paused).to.eql(false); });",
+              "pm.test(\"Schedule is every 2 minutes\", () => pm.expect(cron).to.eql(\"*/2 * * * *\"));",
+              "console.log(\"Deployment:\", dep.name, \"| cron:\", cron, \"| work pool:\", dep.work_pool_name, \"| status:\", dep.status);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{PREFECT_API_KEY}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"limit\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{PREFECT_API_URL}}/deployments/filter",
+          "host": [
+            "{{PREFECT_API_URL}}"
+          ],
+          "path": [
+            "deployments",
+            "filter"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Flow runs (latest finished) - POST /flow_runs/filter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test(\"Returns a non-empty list\", () => pm.expect(data).to.be.an(\"array\").that.is.not.empty);",
+              "const run = data[0];",
+              "pm.test(\"Latest run is Completed\", () => pm.expect(run.state_type).to.eql(\"COMPLETED\"));",
+              "console.log(\"Latest run:\", run.name, \"| state:\", run.state_name, \"| started:\", run.start_time, \"| duration (s):\", run.total_run_time);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{PREFECT_API_KEY}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"limit\": 5,\n  \"sort\": \"START_TIME_DESC\",\n  \"flow_runs\": {\n    \"state\": {\n      \"type\": {\n        \"any_\": [\n          \"COMPLETED\",\n          \"FAILED\",\n          \"CRASHED\"\n        ]\n      }\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{PREFECT_API_URL}}/flow_runs/filter",
+          "host": [
+            "{{PREFECT_API_URL}}"
+          ],
+          "path": [
+            "flow_runs",
+            "filter"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Work pools - POST /work_pools/filter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test(\"Returns a non-empty list\", () => pm.expect(data).to.be.an(\"array\").that.is.not.empty);",
+              "const pool = data[0];",
+              "pm.test(\"Work pool is READY\", () => pm.expect(pool.status).to.eql(\"READY\"));",
+              "console.log(\"Work pool:\", pool.name, \"| type:\", pool.type, \"| status:\", pool.status);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{PREFECT_API_KEY}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"limit\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{PREFECT_API_URL}}/work_pools/filter",
+          "host": [
+            "{{PREFECT_API_URL}}"
+          ],
+          "path": [
+            "work_pools",
+            "filter"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Negative test - wrong API key gives 401",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 401 Unauthorized\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Error message returned\", () => pm.expect(pm.response.json().detail).to.match(/authentication/i));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer pnu_this_is_an_invalid_key"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"limit\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{PREFECT_API_URL}}/flows/filter",
+          "host": [
+            "{{PREFECT_API_URL}}"
+          ],
+          "path": [
+            "flows",
+            "filter"
+          ]
+        }
+      }
+    }
+  ]
+}
